@@ -1,0 +1,200 @@
+% A2 Multi-Lecture Dense Cheatsheet Template
+% Compile with: pdflatex a2_multilecture_dense_cheatsheet_template.tex
+% Design intent:
+% - No global title spanning both columns.
+% - Each lecture appears inside the active column as one compact row.
+% - Section, subsection, PPT, and emphasis labels are run-in/inline, not full-column blocks.
+% - Replace the sample paragraphs with your lecture content; keep section labels short.
+
+\documentclass[8pt]{extarticle}
+
+% ---------- Page geometry and two-column flow ----------
+\usepackage[a2paper,margin=6mm]{geometry} % add ,landscape if you want a wide poster
+\usepackage{multicol}
+\setlength{\columnsep}{5mm}
+\setlength{\columnseprule}{0.2pt}
+\def\columnseprulecolor{\color{RuleGray}}
+\setlength{\premulticols}{0pt}
+\setlength{\postmulticols}{0pt}
+\setlength{\multicolsep}{0pt}
+\flushcolumns
+
+% ---------- Fonts, compact typography, math ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{needspace}
+
+% Aggressive but readable for A2. Increase to 7.8/8.5 for formula-heavy courses.
+\AtBeginDocument{\fontsize{7.25}{7.75}\selectfont}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.04ex}
+\renewcommand{\baselinestretch}{0.92}
+\setlength{\abovedisplayskip}{1.2pt}
+\setlength{\belowdisplayskip}{1.2pt}
+\setlength{\abovedisplayshortskip}{0.6pt}
+\setlength{\belowdisplayshortskip}{0.6pt}
+\setlength{\jot}{0.5pt}
+\setlist{nosep,leftmargin=*,topsep=0pt,partopsep=0pt,parsep=0pt,itemsep=0pt}
+\renewcommand{\arraystretch}{0.78}
+\setlength{\tabcolsep}{1.7pt}
+\emergencystretch=1em
+\sloppy
+
+% ---------- Semantic color system ----------
+% Lecture name: the only full-row element, but only within the current column.
+\definecolor{LectureNameBG}{HTML}{102A43}  % deep navy
+\definecolor{LectureNameFG}{HTML}{FFFFFF}
+
+% Run-in lecture sections.
+\definecolor{SectionBG}{HTML}{005F73}      % dark teal
+\definecolor{SectionFG}{HTML}{FFFFFF}
+
+% Inline lecture subsections / local topics.
+\definecolor{SubsectionBG}{HTML}{3E5C76}   % slate blue
+\definecolor{SubsectionFG}{HTML}{FFFFFF}
+
+% Inline PPT/deck labels.
+\definecolor{PPTTitleBG}{HTML}{F4D06F}     % amber
+\definecolor{PPTTitleFG}{HTML}{1F2937}     % dark gray
+
+% Inline emphasis / exam triggers.
+\definecolor{HighlightBG}{HTML}{FFF3BF}    % pale yellow
+\definecolor{HighlightFrame}{HTML}{D97706} % orange-brown
+\definecolor{HighlightFG}{HTML}{111827}
+
+% Neutral support colors.
+\definecolor{RuleGray}{HTML}{CBD5E1}
+\definecolor{MutedText}{HTML}{475569}
+\definecolor{SoftBG}{HTML}{F8FAFC}
+
+% ---------- Compact labels and paragraph macros ----------
+\newcommand{\lecture}[2][]{%
+  \par\Needspace{2.2\baselineskip}%
+  \begingroup
+  \setlength{\fboxsep}{2.0pt}%
+  \noindent\colorbox{LectureNameBG}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \color{LectureNameFG}\sffamily
+      {\bfseries\fontsize{10.3}{10.6}\selectfont #2}%
+      \if\relax\detokenize{#1}\relax\else
+        \hfill{\normalfont\fontsize{6.2}{6.4}\selectfont #1}%
+      \fi
+    }%
+  }%
+  \par\vspace{0.12ex}%
+  \endgroup
+}
+
+\newcommand{\sectag}[1]{%
+  \begingroup
+  \setlength{\fboxsep}{1.05pt}%
+  \colorbox{SectionBG}{\textcolor{SectionFG}{\sffamily\bfseries\fontsize{7.0}{7.0}\selectfont\strut #1}}%
+  \endgroup
+}
+
+\newcommand{\subtag}[1]{%
+  {\sffamily\bfseries\color{SubsectionBG}#1:}%
+}
+
+\newcommand{\ppttitle}[1]{%
+  \begingroup
+  \setlength{\fboxsep}{0.8pt}%
+  \colorbox{PPTTitleBG}{\textcolor{PPTTitleFG}{\sffamily\bfseries\fontsize{5.9}{6.0}\selectfont\strut #1}}%
+  \endgroup
+}
+
+\newcommand{\hi}[1]{%
+  \begingroup
+  \setlength{\fboxsep}{0.45pt}%
+  \colorbox{HighlightBG}{\textcolor{HighlightFG}{#1}}%
+  \endgroup
+}
+
+\newcommand{\warn}[1]{%
+  {\sffamily\bfseries\color{HighlightFrame}#1}%
+}
+
+% One compact lecture section = one paragraph.
+% Usage: \sectionpara{Label}{\ppttitle{Deck 01} \subtag{Topic} content. \subtag{Topic} content.}
+\newcommand{\sectionpara}[2]{%
+  \par\Needspace{1.35\baselineskip}%
+  \noindent\sectag{#1}\hspace{0.4em}#2\par%
+}
+
+% Dense helpers.
+\newcommand{\term}[1]{\textbf{#1}}
+\newcommand{\key}[1]{\textbf{\color{SectionBG}#1}}
+\newcommand{\eqn}[2]{\(\textstyle #1\)\,{\scriptsize\color{MutedText}(#2)}}
+\newcommand{\sep}{\hspace{0.35em}{\color{RuleGray}\textbar}\hspace{0.35em}}
+\newcommand{\tinygap}{\vspace{-0.35ex}}
+
+% Optional compact table; use sparingly because paragraph text usually saves more space.
+\newenvironment{densetabularx}[2]{%
+  \vspace{-0.2ex}\tabularx{#1}{#2}%
+}{%
+  \endtabularx\vspace{-0.4ex}%
+}
+
+% ---------- Document ----------
+\begin{document}
+\pagestyle{empty}
+
+\begin{multicols}{2}
+\raggedright
+
+\lecture[Weeks 1-2]{Lecture 1: Foundations}
+\sectionpara{Core defs}{\ppttitle{PPT 1} \subtag{State} minimal variables describing the system; \subtag{invariant} property preserved by allowed operations; \subtag{boundary condition} constraint at the domain edge; \hi{exam trigger}: when asked to ``show'', state assumptions first, then derive.}
+\sectionpara{Notation}{\subtag{Vectors} bold lowercase; matrices uppercase; random variables uppercase roman; estimates hatted. \subtag{Units} write dimensional checks beside final expressions. \subtag{Common forms} \eqn{\nabla\cdot F=\partial_xF_x+\partial_yF_y+\partial_zF_z}{div}; \eqn{\mathrm{Var}(X)=E[X^2]-E[X]^2}{variance}.}
+\sectionpara{Proof pattern}{\ppttitle{PPT 2} \subtag{Direct} unpack definitions and simplify; \subtag{contradiction} assume negation and force impossible condition; \subtag{induction} prove base, state hypothesis, prove step; \warn{watch}: proof often fails because a hidden condition is not checked.}
+\sectionpara{Error checks}{\subtag{Limits} test $a\to0$, $n\to\infty$, or symmetry; \subtag{sign} verify monotonicity; \subtag{scale} confirm final answer has expected order. \hi{Prefer one correct general check over three memorized special cases.}}
+
+\lecture[Weeks 3-4]{Lecture 2: Methods and Algorithms}
+\sectionpara{Workflow}{\ppttitle{PPT 3} \subtag{1 Identify} givens, unknowns, constraints, objective; \subtag{2 Represent} choose coordinates/basis/domain that make the constraint simple; \subtag{3 Solve} apply formula/theorem; \subtag{4 Validate} units, sign, limiting behavior.}
+\sectionpara{Transforms}{\subtag{Use when} convolution, recurrence, linear time-invariant structure, or symmetry appears. \subtag{Risk} inverse transform domain and boundary terms. \eqn{\mathcal{L}\{f'\}=sF(s)-f(0)}{Laplace}; \eqn{\widehat{f*g}=\hat f\hat g}{Fourier}.}
+\sectionpara{Optimization}{\ppttitle{PPT 4} \subtag{Unconstrained} solve $\nabla f=0$ then classify Hessian; \subtag{constrained} Lagrangian $\mathcal L=f+\lambda g$; \subtag{convex} any local minimum is global. \hi{Always record the feasible set.}}
+\sectionpara{Approximation}{\subtag{Taylor} local polynomial: \eqn{f(x+h)=f(x)+hf'(x)+O(h^2)}{first order}; \subtag{asymptotic} keep dominant term and validity range; \subtag{numerical} quote step size and error order.}
+
+\lecture[Weeks 5-6]{Lecture 3: Theorems and Conditions}
+\sectionpara{Theorem card}{\ppttitle{PPT 5} \subtag{Statement} one symbolic line; \subtag{assumptions} continuity, independence, differentiability, convexity, boundedness; \subtag{consequence} what becomes computable; \subtag{failure} the easiest invalid use.}
+\sectionpara{Linearity}{\subtag{Operators} $T(au+bv)=aTu+bTv$; \subtag{expectation} $E[aX+bY]=aE[X]+bE[Y]$ without independence; \subtag{variance} $\mathrm{Var}(aX+b)=a^2\mathrm{Var}(X)$ and additivity needs zero covariance.}
+\sectionpara{Convergence}{\subtag{Pointwise} fixed $x$ then limit; \subtag{uniform} supremum error tends to zero; \subtag{exchange} sum/integral/limit swaps require domination, uniform convergence, or compactness. \warn{Keyword}: ``interchange''.}
+\sectionpara{Probability}{\ppttitle{PPT 6} \subtag{Bayes} \eqn{P(A\mid B)=P(B\mid A)P(A)/P(B)}{}; \subtag{independence} $P(A\cap B)=P(A)P(B)$; \subtag{conditioning} condition first, average second. \hi{Do not confuse uncorrelated with independent.}}
+
+\lecture[Weeks 7-8]{Lecture 4: Models}
+\sectionpara{Model anatomy}{\ppttitle{PPT 7} \subtag{Inputs} controlled/given variables; \subtag{parameters} learned or calibrated constants; \subtag{state} internal variables; \subtag{output} measured/predicted quantity; \subtag{loss} discrepancy criterion.}
+\sectionpara{Linear model}{\subtag{Form} $y=X\beta+\varepsilon$; \subtag{OLS} $\hat\beta=(X^TX)^{-1}X^Ty$ when full rank; \subtag{diagnostics} residual pattern, leverage, collinearity. \warn{Check}: rank and assumptions before interpreting coefficients.}
+\sectionpara{Dynamic model}{\subtag{Discrete} $x_{t+1}=f(x_t,u_t)$; \subtag{continuous} $\dot x=f(x,u,t)$; \subtag{equilibrium} solve $f(x^*)=0$; \subtag{stability} linearize and inspect eigenvalues.}
+\sectionpara{Dimensionless groups}{\ppttitle{PPT 8} \subtag{Purpose} reduce parameters and expose regimes; \subtag{recipe} list variables, dimensions, rank, then build independent groups; \subtag{interpretation} large/small group means limiting behavior.}
+
+\lecture[Weeks 9-10]{Lecture 5: Worked Problems}
+\sectionpara{Problem skeleton}{\ppttitle{PPT 9} \subtag{Given} copy data with units; \subtag{find} target symbol; \subtag{model} formula/theorem used; \subtag{solve} algebra line; \subtag{check} limit or units. \hi{Write the check even when the answer looks obvious.}}
+\sectionpara{Common mistakes}{\subtag{Algebra} dropping constants or signs; \subtag{calculus} missing chain rule factor; \subtag{probability} conditioning on wrong event; \subtag{linear algebra} assuming inverse exists; \subtag{statistics} treating sample and population quantities as the same.}
+\sectionpara{Exam strategy}{\subtag{Triage} solve direct recall first; \subtag{partial credit} state theorem and conditions; \subtag{debug} compare units and extreme cases; \subtag{time} leave symbolic answer if arithmetic is secondary. \warn{Never spend five minutes polishing one line.}}
+\sectionpara{Answer formatting}{\ppttitle{PPT 10} \subtag{Box} final result and conditions; \subtag{define} every nonstandard symbol; \subtag{rounding} keep guard digits until final; \subtag{interpret} one sentence if the result has practical meaning.}
+
+\lecture[Weeks 11-12]{Lecture 6: Mini Reference}
+\sectionpara{Calculus}{\subtag{Chain} $(f\circ g)'=f'(g)g'$; \subtag{product} $(fg)'=f'g+fg'$; \subtag{IBP} $\int u\,dv=uv-\int v\,du$; \subtag{gradient} points steepest increase; \subtag{Jacobian} local linear map.}
+\sectionpara{Linear algebra}{\ppttitle{PPT 11} \subtag{Rank} dimension of column space; \subtag{null} solutions of $Ax=0$; \subtag{eigen} $Av=\lambda v$; \subtag{orthogonal} $Q^TQ=I$; \subtag{projection} $P=A(A^TA)^{-1}A^T$.}
+\sectionpara{Probability/statistics}{\subtag{Mean} $E[X]$; \subtag{variance} $E[(X-\mu)^2]$; \subtag{covariance} $E[(X-\mu_X)(Y-\mu_Y)]$; \subtag{CLT} normalized sums approach normal under standard conditions.}
+\sectionpara{Complexity}{\ppttitle{PPT 12} \subtag{Big-O} upper asymptotic bound; \subtag{dominant} keep fastest-growing term; \subtag{log rules} base changes constant; \subtag{recurrences} try expansion, substitution, or master theorem.}
+
+\lecture[Weeks 13-14]{Lecture 7: Formula Bank}
+\sectionpara{Identities}{\subtag{Quadratic} $ax^2+bx+c=0\Rightarrow x=(-b\pm\sqrt{b^2-4ac})/(2a)$; \subtag{geometric} $\sum_{k=0}^{n}r^k=(1-r^{n+1})/(1-r)$; \subtag{binomial} $(x+y)^n=\sum_k\binom nkx^{n-k}y^k$.}
+\sectionpara{Matrices}{\ppttitle{PPT 13} \subtag{Inverse} $(AB)^{-1}=B^{-1}A^{-1}$; \subtag{transpose} $(AB)^T=B^TA^T$; \subtag{det} product of eigenvalues; \subtag{trace} sum of eigenvalues and diagonal entries.}
+\sectionpara{Distributions}{\subtag{Bernoulli} mean $p$, variance $p(1-p)$; \subtag{Binomial} mean $np$, variance $np(1-p)$; \subtag{Poisson} mean and variance $\lambda$; \subtag{Normal} standardize with $z=(x-\mu)/\sigma$.}
+\sectionpara{Signals}{\ppttitle{PPT 14} \subtag{Convolution} output of LTI system; \subtag{frequency} differentiation multiplies by $i\omega$; \subtag{sampling} aliasing occurs when frequencies exceed Nyquist. \hi{Draw the domain before manipulating transforms.}}
+
+\lecture[Final review]{Lecture 8: Last-Minute Triggers}
+\sectionpara{Question words}{\subtag{Define} give concise meaning and conditions; \subtag{derive} start from theorem/definition; \subtag{compare} list criterion then contrast; \subtag{prove} state assumptions and logical route; \subtag{estimate} give method and error/uncertainty.}
+\sectionpara{Assumption scan}{\ppttitle{PPT 15} continuity? differentiability? independence? full rank? finite variance? boundary condition? compact domain? convexity? stationarity? normalization? \hi{The missing assumption is often the whole trick.}}
+\sectionpara{Final checklist}{\subtag{Before submitting} variables defined, units checked, theorem conditions noted, final answer boxed, sign plausible, limiting cases plausible, no impossible probabilities, no singular inverse assumed.}
+\sectionpara{Compression rule}{\ppttitle{PPT 16} prefer definitions, assumptions, theorem statements, diagnostic triggers, and worked-example skeletons over long derivations; store only the derivation step that is hard to reconstruct.}
+
+\end{multicols}
+\end{document}
